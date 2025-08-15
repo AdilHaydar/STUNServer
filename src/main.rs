@@ -6,7 +6,6 @@ use log::{info, warn, error};
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    // Logları başlat
     env_logger::init();
 
     let listen_addr = "0.0.0.0:3478";
@@ -30,14 +29,12 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn handle_request(socket: &UdpSocket, data: &[u8], src: SocketAddr) -> anyhow::Result<()> {
-    // STUN mesajı parse et
     let mut msg = Message::new();
     if let Err(e) = msg.unmarshal_binary(data) {
         warn!("Invalid STUN message from {}: {}", src, e);
-        return Ok(()); // Geçersiz paketleri sessizce yoksay
+        return Ok(()); 
     }
 
-    // Yalnızca Binding Request'leri yanıtla
     if msg.typ != BINDING_REQUEST {
         warn!("Ignoring non-binding request from {}", src);
         return Ok(());
@@ -45,7 +42,6 @@ async fn handle_request(socket: &UdpSocket, data: &[u8], src: SocketAddr) -> any
 
     info!("Received STUN Binding Request from {}", src);
 
-    // Yanıt oluştur
     let mut res = Message::new();
     res.typ = BINDING_SUCCESS;
     res.transaction_id = msg.transaction_id;
